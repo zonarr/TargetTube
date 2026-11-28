@@ -1,0 +1,15 @@
+/* Classes the content script puts on YouTube's video cards. */
+.tt-hide {
+  display: none !important;
+}
+
+.tt-dim {
+  opacity: 0.35;
+  filter: grayscale(0.8);
+  transition: opacity 0.2s, filter 0.2s;
+}
+
+.tt-dim:hover {
+  opacity: 0.9;
+  filter: none;
+}

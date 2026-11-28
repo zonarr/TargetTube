@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>TargetTube</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <h1>TargetTube</h1>
+
+    <form id="form">
+      <label for="topic">What are you focusing on?</label>
+      <input id="topic" name="topic" placeholder="e.g. computer networks" autocomplete="off" required>
+
+      <label for="keywords">Related words <span class="hint">(optional, comma separated)</span></label>
+      <textarea id="keywords" name="keywords" rows="2" placeholder="TCP/IP, routers, subnetting, DNS"></textarea>
+
+      <button id="toggle" type="submit">Start focus session</button>
+    </form>
+
+    <p id="status" class="status" aria-live="polite"></p>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

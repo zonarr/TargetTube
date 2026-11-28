@@ -1,0 +1,33 @@
+body {
+  width: 300px;
+  margin: 0;
+  padding: 16px;
+  font: 14px/1.4 system-ui, sans-serif;
+  color: #16202e;
+  background: #f3f5f8;
+}
+h1 { font-size: 18px; margin: 0 0 12px; }
+form { display: grid; gap: 6px; }
+label { font-weight: 600; margin-top: 6px; }
+.hint { font-weight: 400; color: #5a6678; }
+input, textarea {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #d3dae4;
+  border-radius: 8px;
+  background: #fff;
+}
+input:disabled, textarea:disabled { background: #e8ecf2; color: #5a6678; }
+button {
+  margin-top: 10px;
+  padding: 10px;
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #2f5bd3;
+  cursor: pointer;
+}
+button.stop { background: #c2414f; }
+.status { margin: 10px 0 0; color: #5a6678; min-height: 1.4em; }

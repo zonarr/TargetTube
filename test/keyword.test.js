@@ -9,6 +9,12 @@ test("stem folds plurals and -ing", () => {
   assert.equal(stem("networking"), "network");
 });
 
+test("short acronyms are not stemmed", () => {
+  assert.equal(stem("dns"), "dns");
+  assert.equal(judge("How DNS works", session).verdict, "hide");
+  assert.equal(judge("How DNS works", { ...session, keywords: ["DNS"] }).verdict, "show");
+});
+
 test("related word -> show", () => {
   assert.equal(judge("TCP vs UDP explained in 5 minutes", session).verdict, "show");
   assert.equal(judge("Subnetting made easy – CCNA practice", session).verdict, "show");

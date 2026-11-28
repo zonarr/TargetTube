@@ -22,9 +22,13 @@ export function termsFor(session) {
   return [...terms];
 }
 
-/** Very rough stemming: "networks" and "networking" both become "network". */
+/**
+ * Very rough stemming: "networks" and "networking" both become "network".
+ * Short words are left alone so acronyms like "DNS" don't turn into "dn".
+ */
 export function stem(word) {
-  return word.replace(/(ing|es|s)$/u, "") || word;
+  if (word.length <= 4) return word;
+  return word.replace(/(ing|es|s)$/u, "");
 }
 
 /**

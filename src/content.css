@@ -13,3 +13,39 @@
   opacity: 0.9;
   filter: none;
 }
+
+/* The "🎯 Focus on this" button next to YouTube's search bar. */
+#tt-focus-button {
+  margin-left: 12px;
+  padding: 0 14px;
+  height: 36px;
+  border: 1px solid #2f5bd3;
+  border-radius: 18px;
+  background: #2f5bd3;
+  color: #fff;
+  font: 500 14px/1 Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#tt-focus-button:disabled {
+  background: transparent;
+  color: #2f5bd3;
+  cursor: default;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[dark] #tt-focus-button:disabled {
+  color: #9db4ff;
+  border-color: #9db4ff;
+}
+
+/* Fallback when the search bar can't be found. */
+#tt-focus-button.tt-floating {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  z-index: 9999;
+}

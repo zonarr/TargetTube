@@ -24,7 +24,7 @@
     "h3 a",
   ].join(",");
 
-  let sessionActive = false;
+  let session = null; // the saved focus session, or null
   let scanTimer = null;
 
   /** Read the video id and title out of one card, or null if it isn't a regular video. */
@@ -60,7 +60,7 @@
   }
 
   async function scan() {
-    if (!sessionActive) return;
+    if (!session?.active) return;
 
     // Only cards we haven't judged yet, or whose video changed (recycled card).
     const pending = [];
@@ -94,15 +94,87 @@
     }
   }
 
-  /** Wait until the page stops changing for a moment, then scan once. */
+  // ---- Starting a session from YouTube's search bar ----
+
+  const BUTTON_ID = "tt-focus-button";
+
+  /** The search text on a results page, or "" on any other page. */
+  function searchQuery() {
+    if (location.pathname !== "/results") return "";
+    return new URLSearchParams(location.search).get("search_query") || "";
+  }
+
+  /**
+   * Show "🎯 Focus on this" next to the search bar on results pages, or
+   * "🎯 Focusing: <topic>" while a session runs. Only touches the page when
+   * something actually changed, because every change we make wakes our own
+   * MutationObserver again.
+   */
+  function updateFocusButton() {
+    const query = searchQuery();
+    const active = Boolean(session?.active);
+    let button = document.getElementById(BUTTON_ID);
+
+    if (!query && !active) {
+      button?.remove();
+      return;
+    }
+    if (!button) {
+      button = document.createElement("button");
+      button.id = BUTTON_ID;
+      button.type = "button";
+      button.addEventListener("click", onFocusClick);
+    }
+
+    // Sit next to the search box if we can find it, otherwise float top-right.
+    const anchor = document.querySelector("ytd-masthead #center");
+    if (anchor && button.parentElement !== anchor) {
+      button.classList.remove("tt-floating");
+      anchor.appendChild(button);
+    } else if (!anchor && !button.isConnected) {
+      button.classList.add("tt-floating");
+      document.body.appendChild(button);
+    }
+
+    const label = active ? `🎯 Focusing: ${session.topic}` : "🎯 Focus on this";
+    if (button.textContent !== label) button.textContent = label;
+    if (button.disabled !== active) button.disabled = active;
+    button.title = active
+      ? "Open the TargetTube popup to edit the related words or end the session"
+      : `Start a focus session on “${query}”`;
+  }
+
+  /** Start a session: the query is the topic, the top results teach related words. */
+  async function onFocusClick() {
+    const query = searchQuery();
+    if (!query || session?.active) return;
+    const titles = findCards()
+      .map(readCard)
+      .filter(Boolean)
+      .slice(0, 10)
+      .map((info) => info.title);
+    try {
+      await chrome.runtime.sendMessage({ type: "startFromSearch", query, titles });
+      // No need to do more here: the service worker saves the session, and
+      // storage.onChanged below reloads it in every YouTube tab.
+    } catch (err) {
+      console.warn("[TargetTube] could not start a session", err);
+    }
+  }
+
+  // ---- Scheduling ----
+
+  /** Wait until the page stops changing for a moment, then update once. */
   function scheduleScan() {
     clearTimeout(scanTimer);
-    scanTimer = setTimeout(scan, 250);
+    scanTimer = setTimeout(() => {
+      updateFocusButton();
+      scan();
+    }, 250);
   }
 
   async function loadSession() {
-    const { session } = await chrome.storage.local.get("session");
-    sessionActive = Boolean(session?.active);
+    ({ session } = await chrome.storage.local.get("session"));
     clearAll(); // topic may have changed, so judge everything again
     scheduleScan();
   }

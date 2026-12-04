@@ -15,10 +15,12 @@
       <label for="keywords">Related words <span class="hint">(optional, comma separated)</span></label>
       <textarea id="keywords" name="keywords" rows="2" placeholder="TCP/IP, routers, subnetting, DNS"></textarea>
 
+      <button id="saveWords" type="button" class="secondary" hidden>Save related words</button>
       <button id="toggle" type="submit">Start focus session</button>
     </form>
 
     <p id="status" class="status" aria-live="polite"></p>
+    <p class="tip">Tip: you can also start a session from YouTube. Search for your topic, then press 🎯 Focus on this next to the search bar.</p>
 
     <script src="popup.js" type="module"></script>
   </body>
